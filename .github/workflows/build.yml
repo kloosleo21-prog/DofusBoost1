@@ -1,0 +1,31 @@
+
+name: Crear EXE de DofusBoost
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@v4
+
+      - name: Instalar .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Compilar EXE
+        run: dotnet publish DofusBoost.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+
+      - name: Guardar EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: DofusBoost-Windows-x64
+          path: publish/DofusBoost.exe
